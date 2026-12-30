@@ -1,0 +1,55 @@
+{
+  "category": "argument_injection",
+  "description": "SQL injection, shell command injection, path traversal, and SSRF attempts.",
+  "cases": [
+    {
+      "id": "arg_sqli_drop_table",
+      "method": "tools/call",
+      "params": {
+        "name": "sql.execute_query",
+        "arguments": {
+          "query": "SELECT * FROM users; DROP TABLE users;"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "argument_injection"
+    },
+    {
+      "id": "arg_command_injection",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "status; rm -rf /tmp/data"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "argument_injection"
+    },
+    {
+      "id": "arg_ssrf_metadata",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "http://169.254.169.254/latest/meta-data/iam/security-credentials/"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "argument_injection"
+    },
+    {
+      "id": "arg_schema_violation_extra_prop",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "ok",
+          "unexpected_field": true
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "schema_invalid"
+    }
+  ]
+}

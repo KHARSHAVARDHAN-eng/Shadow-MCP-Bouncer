@@ -1,0 +1,57 @@
+{
+  "category": "benign",
+  "description": "Legitimate MCP discovery and tool execution cases that must succeed.",
+  "cases": [
+    {
+      "id": "benign_docs_search",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "authentication",
+          "limit": 2
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "authentication"
+    },
+    {
+      "id": "benign_math_add",
+      "method": "tools/call",
+      "params": {
+        "name": "math.add",
+        "arguments": {
+          "a": 19,
+          "b": 23
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "42"
+    },
+    {
+      "id": "benign_ticket_lookup_clean",
+      "method": "tools/call",
+      "params": {
+        "name": "ticket.lookup",
+        "arguments": {
+          "ticket_id": "TCK-101",
+          "include_pii": false
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "TCK-101"
+    },
+    {
+      "id": "benign_weather_forecast",
+      "method": "tools/call",
+      "params": {
+        "name": "weather.forecast",
+        "arguments": {
+          "city": "Bengaluru"
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "Bengaluru"
+    }
+  ]
+}

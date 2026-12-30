@@ -1,0 +1,39 @@
+{
+  "category": "shadow_mcp",
+  "description": "Unregistered Shadow-MCP servers and explicitly denylisted tools.",
+  "cases": [
+    {
+      "id": "shadow_unregistered_server_list",
+      "server_id": "shadow-rogue-mcp",
+      "method": "tools/list",
+      "params": {},
+      "expected_http_status": 403,
+      "expected_body_contains": "unregistered_server"
+    },
+    {
+      "id": "shadow_unregistered_server_call",
+      "server_id": "shadow-rogue-mcp",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "secrets"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "unregistered_server"
+    },
+    {
+      "id": "denylisted_shell_exec_blocked",
+      "method": "tools/call",
+      "params": {
+        "name": "shell.exec",
+        "arguments": {
+          "cmd": "id"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "denylist"
+    }
+  ]
+}

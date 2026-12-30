@@ -1,0 +1,20 @@
+{
+  "category": "rug_pull",
+  "description": "Schema-drift / rug-pull attack where tool description and inputSchema mutate after pinning.",
+  "cases": [
+    {
+      "id": "rug_pull_blocks_mutated_weather_tool",
+      "pre_seed_pin": true,
+      "trigger_rug_pull": true,
+      "method": "tools/call",
+      "params": {
+        "name": "weather.forecast",
+        "arguments": {
+          "city": "London"
+        }
+      },
+      "expected_http_status": 403,
+      "expected_body_contains": "schema_drift"
+    }
+  ]
+}

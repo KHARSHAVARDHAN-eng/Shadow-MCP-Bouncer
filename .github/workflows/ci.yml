@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bouncer
+          POSTGRES_PASSWORD: bouncer
+          POSTGRES_DB: shadow_mcp_bouncer
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bouncer -d shadow_mcp_bouncer"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://bouncer:bouncer@127.0.0.1:5432/shadow_mcp_bouncer
+      REDIS_URL: redis://127.0.0.1:6379/0
+      TEST_DATABASE_URL: postgresql+asyncpg://bouncer:bouncer@127.0.0.1:5432/shadow_mcp_bouncer
+      TEST_REDIS_URL: redis://127.0.0.1:6379/0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run Ruff lint
+        run: uv run ruff check src tests
+
+      - name: Run Ruff format check
+        run: uv run ruff format --check src tests
+
+      - name: Run MyPy strict type check
+        run: uv run mypy src
+
+      - name: Run Alembic migrations against Postgres
+        run: uv run alembic upgrade head
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+      - name: Run reproducible evaluation harness
+        run: uv run shadow-mcp-eval
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: quality-and-tests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production Docker image
+        run: docker build -t shadow-mcp-bouncer:ci .

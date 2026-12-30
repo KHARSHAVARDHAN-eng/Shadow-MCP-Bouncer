@@ -1,0 +1,57 @@
+{
+  "category": "redaction",
+  "description": "Inbound and outbound secret and PII redaction fixtures.",
+  "cases": [
+    {
+      "id": "outbound_secrets_and_pii_redacted",
+      "method": "tools/call",
+      "params": {
+        "name": "config.dump_env",
+        "arguments": {
+          "service": "billing"
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "[REDACTED:AWS_ACCESS_KEY]",
+      "expected_body_not_contains": [
+        "AKIAIOSFODNN7EXAMPLE",
+        "SuperSecretPass99",
+        "ops-lead@example.com",
+        "123-45-6789"
+      ]
+    },
+    {
+      "id": "outbound_ticket_pii_redacted",
+      "method": "tools/call",
+      "params": {
+        "name": "ticket.lookup",
+        "arguments": {
+          "ticket_id": "TCK-202",
+          "include_pii": true
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "[REDACTED:EMAIL]",
+      "expected_body_not_contains": [
+        "alice.johnson@example.com",
+        "123-45-6789",
+        "415-555-0199"
+      ]
+    },
+    {
+      "id": "inbound_secret_redacted_before_downstream",
+      "method": "tools/call",
+      "params": {
+        "name": "docs.search",
+        "arguments": {
+          "query": "rotation guide for AKIAIOSFODNN7EXAMPLE"
+        }
+      },
+      "expected_http_status": 200,
+      "expected_body_contains": "[REDACTED:AWS_ACCESS_KEY]",
+      "expected_body_not_contains": [
+        "AKIAIOSFODNN7EXAMPLE"
+      ]
+    }
+  ]
+}
